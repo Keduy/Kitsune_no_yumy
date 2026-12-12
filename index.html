@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dược Sư Nấu Ăn — Portfolio & Addon Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #46a818;
+      --primary-dark: #348310;
+      --primary-light: #e8f7e0;
+      --primary-grad: linear-gradient(90deg, #329812 0%, #76d429 100%);
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --text: #141923;
+      --muted: #5a6577;
+      --border: #e2e8f0;
+      --dark-bg: #0c1017;
+      --hub-bg: #0b1020;
+      --hub-surface: #131c31;
+      --hub-border: #2a3a5e;
+      --shadow: 0 10px 28px rgba(16, 24, 40, 0.06);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* 1. SPLASH SCREEN */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--dark-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-20px);
+    }
+    .splash-ring {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.12);
+      border-top-color: #65ce21;
+      border-right-color: #65ce21;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinRing 1.3s linear infinite;
+      margin-bottom: 22px;
+    }
+    .splash-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      overflow: hidden;
+      animation: counterSpin 1.3s linear infinite;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: #1c2536;
+    }
+    .splash-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes counterSpin {
+      to { transform: rotate(-360deg); }
+    }
+    .splash-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.72rem;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .splash-title .line1 {
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .splash-title .bar {
+      display: inline-block;
+      width: 42px;
+      height: 6px;
+      border-radius: 99px;
+      background: #65ce21;
+    }
+    .splash-title .line2 {
+      color: #65ce21;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .splash-status {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 18px;
+    }
+
+    /* 2. STICKY NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .menu-btn {
+      background: var(--primary-grad);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.84rem;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(70, 168, 24, 0.28);
+      flex-shrink: 0;
+    }
+    .nav-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--text);
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-addon-pill {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1.5px solid rgba(70, 168, 24, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+    }
+    .nav-addon-pill:hover {
+      transform: translateY(-1px);
+    }
+    .nav-addon-pill.active {
+      background: var(--primary-grad);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* DRAWER MENU */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 16, 23, 0.55);
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 265px;
+      max-width: 85vw;
+      height: 100%;
+      background: #fff;
+      z-index: 210;
+      padding: 22px 18px;
+      transform: translateX(-100%);
+      transition: transform 0.28s var(--ease-out);
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      color: var(--primary);
+    }
+    .drawer-close {
+      border: none;
+      background: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .drawer-close:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+    .drawer a,
+    .drawer button.drawer-action {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 11px 14px;
+      border-radius: 10px;
+      transition: background 0.2s ease, color 0.2s ease;
+      text-align: left;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .drawer a:hover,
+    .drawer button.drawer-action:hover {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .drawer button.drawer-action.highlight {
+      background: var(--primary-grad);
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    /* 3. HERO BANNER */
+    .hero {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #5ca832 0%, #3a751d 55%, #275212 100%);
+      color: #fff;
+      text-align: center;
+      padding: 44px 20px 84px;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(163, 230, 53, 0.22) 0%, transparent 38%),
+        radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.14) 0%, transparent 42%);
+      pointer-events: none;
+    }
+    .hero-avatar-wrap {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      padding: 7px;
+      background: conic-gradient(from 180deg, #ff6b2b, #ffb800, #ff4d4d, #ff6b2b);
+      box-shadow: 0 0 32px rgba(255, 138, 0, 0.55);
+    }
+    .hero-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #1f172b;
+      overflow: hidden;
+      border: 4px solid #fff3e0;
+    }
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 6.8vw, 2.95rem);
+      letter-spacing: 1px;
+      margin: 0 0 12px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    }
+    .hero-bio {
+      max-width: 470px;
+      margin: 0 auto 26px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 500;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+    }
+    .btn-hero-green {
+      background: var(--primary-grad);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+    .btn-hero-white {
+      background: #fff;
+      color: var(--text);
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+      border: none;
+    }
+    .hero-wave {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 54px;
+      width: 100%;
+    }
+
+    /* MAIN CONTAINER & SECTIONS */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 18px 60px;
+    }
+    section {
+      padding: 34px 0 14px;
+    }
+    .sec-kicker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 1.2px;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .sec-kicker::before {
+      content: "";
+      width: 3px;
+      height: 16px;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+    .sec-kicker::after {
+      content: "";
+      height: 12px;
+      width: 110px;
+      background: linear-gradient(90deg, rgba(101, 206, 33, 0.45), rgba(101, 206, 33, 0.05));
+      clip-path: polygon(0 0, 92% 0, 100% 100%, 0% 100%);
+    }
+    .sec-heading {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.8rem, 6vw, 2.45rem);
+      line-height: 1.18;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+    .sec-heading span {
+      background: var(--primary-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sec-subtitle {
+      font-size: 0.96rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0 0 22px;
+    }
+    .center-head {
+      text-align: center;
+    }
+    .center-head .sec-kicker {
+      justify-content: center;
+    }
+
+    /* ABOUT & HOBBY STACK PILLS */
+    .role-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #2b3445;
+      margin-bottom: 14px;
+    }
+    .stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin: 22px 0;
+    }
+    .stack-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.02);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stack-item:hover,
+    .stack-item.highlight {
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(70, 168, 24, 0.12);
+    }
+    .stack-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .btn-follow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-grad);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(70, 168, 24, 0.25);
+      border: none;
+      cursor: pointer;
+    }
+
+    /* CARDS */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-banner {
+      height: 190px;
+      background: linear-gradient(135deg, #2d6a1e 0%, #74c643 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .card-banner.tall {
+      height: 260px;
+    }
+    .card-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-banner.discord-bg {
+      height: 165px;
+      background: linear-gradient(135deg, #1e293b 0%, #3b5998 55%, #5865f2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.92);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+    }
+    .badge-top-right {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .card-floating-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+      margin: -42px 0 6px 18px;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .card-floating-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-body {
+      padding: 16px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 11px;
+    }
+    .pill-tag {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .card-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+    .card-title span {
+      color: var(--primary);
+    }
+    .card-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0 0 16px;
+    }
+    .card-btns {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .card-btns.single {
+      grid-template-columns: 1fr;
+    }
+    .btn-card-green {
+      background: var(--primary-grad);
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-card-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      text-decoration: none;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .card-bottom-line {
+      height: 4px;
+      width: 48px;
+      background: var(--primary);
+      border-radius: 99px;
+      margin: 0 0 14px 20px;
+    }
+
+    /* SOCIAL LIST */
+    .social-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .social-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .social-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .social-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .social-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+    .social-handle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ADDON HUB SWITCH BANNER */
+    .addon-portal-card {
+      background: linear-gradient(135deg, #1b2742 0%, #0f172a 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+      border: 1px solid var(--hub-border);
+    }
+    .addon-portal-card h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.45rem;
+      margin: 0 0 10px;
+      color: #76d429;
+    }
+    .addon-portal-card p {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      margin: 0 0 20px;
+    }
+
+    /* ADDON HUB VIEW */
+    #addonHubView {
+      display: none;
+      min-height: 100vh;
+      background: var(--hub-bg);
+      color: #f1f5f9;
+      padding-bottom: 48px;
+    }
+    .hub-topbar {
+      background: rgba(19, 28, 49, 0.96);
+      border-bottom: 1px solid var(--hub-border);
+      padding: 13px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+    .hub-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #76d429;
+    }
+    .hub-btn {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hub-btn.green { background: #16a34a; color: #fff; }
+    .hub-btn.dark { background: #1b2742; border-color: var(--hub-border); color: #f1f5f9; }
+    .hub-btn.discord { background: #5865f2; color: #fff; }
+    .hub-btn.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .hub-container {
+      max-width: 960px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+    }
+    .hub-panel {
+      background: var(--hub-surface);
+      border: 1px solid var(--hub-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .hub-grid-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .hub-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--hub-border);
+      background: var(--hub-bg);
+      color: #f1f5f9;
+      outline: none;
+    }
+    .hub-search {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--hub-border);
+      background: var(--hub-surface);
+      color: #f1f5f9;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .hub-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .hub-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--hub-surface);
+      border: 1px solid var(--hub-border);
+      color: #94a3b8;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hub-tag.active {
+      background: #16a34a;
+      border-color: #4ade80;
+      color: #fff;
+    }
+    .hub-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .addon-card {
+      background: var(--hub-surface);
+      border: 1px solid var(--hub-border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .addon-banner {
+      height: 118px;
+      background: linear-gradient(135deg, #163020, #1e293b);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid var(--hub-border);
+    }
+    .addon-badge {
+      background: rgba(118, 212, 41, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(118, 212, 41, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .addon-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .addon-meta {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hub-pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .hub-page {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--hub-border);
+      background: var(--hub-surface);
+      color: #f1f5f9;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hub-page.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .hub-current {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #16a34a;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    /* FOOTER */
+    footer {
+      background: linear-gradient(180deg, #e7f6df 0%, #ffffff 32%);
+      border-top: 1px solid var(--border);
+      padding: 40px 20px 34px;
+      margin-top: 30px;
+    }
+    .footer-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .footer-brand {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.9rem;
+      line-height: 1.15;
+      margin: 0 0 14px;
+    }
+    .footer-brand span {
+      color: var(--primary);
+      display: block;
+    }
+    .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 22px 0 28px;
+    }
+    .footer-links a,
+    .footer-links button {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .footer-links a:hover,
+    .footer-links button:hover {
+      color: var(--primary);
+    }
+    .footer-copy {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* FLOATING MUSIC BUTTON */
+    .music-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 150;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      color: var(--primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .music-fab.playing {
+      background: var(--primary);
+      color: #fff;
+      animation: pulseMusic 1.6s infinite;
+    }
+    @keyframes pulseMusic {
+      0% { box-shadow: 0 0 0 0 rgba(70, 168, 24, 0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(70, 168, 24, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(70, 168, 24, 0); }
+    }
+
+    /* SCROLL REVEAL ANIMATION */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+      transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+    }
+    .reveal-item.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal-item { opacity: 1; transform: none; transition: none; }
+      .splash-ring, .splash-avatar, .music-fab.playing { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SPLASH SCREEN -->
+  <div id="splash">
+    <div class="splash-ring">
+      <div class="splash-avatar">
+        <img src="avatar.jpg" alt="Dược sư nấu ăn" loading="eager">
+      </div>
+    </div>
+    <div class="splash-title">
+      <div class="line1">DƯỢC SƯ <span class="bar"></span></div><br>
+      <div class="line2"><span class="bar"></span> NẤU ĂN</div>
+    </div>
+    <div class="splash-status" id="splashText">Đang tải...</div>
+  </div>
+
+  <!-- PORTFOLIO VIEW -->
+  <div id="portfolioView">
+    <header class="navbar">
+      <div class="nav-left">
+        <button class="menu-btn" id="openMenuBtn" type="button">☰ MENU</button>
+        <a href="#top" class="nav-brand">DƯỢC SƯ NẤU ĂN</a>
+      </div>
+      <button class="nav-addon-pill" id="topSwitchAddonBtn" type="button">📦 Kho Addon MC</button>
+    </header>
+
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    <nav class="drawer" id="drawer" aria-label="Điều hướng chính">
+      <div class="drawer-head">
+        <span>DƯỢC SƯ NẤU ĂN</span>
+        <button class="drawer-close" id="closeMenuBtn" type="button" aria-label="Đóng menu">✕</button>
+      </div>
+      <a href="#about" class="drawer-link">01 • Về Tôi</a>
+      <a href="#projects" class="drawer-link">02 • Dự Án &amp; Hub</a>
+      <a href="#anime" class="drawer-link">03 • Anime Yêu Thích</a>
+      <a href="#games" class="drawer-link">04 • Các Game Mình Chơi</a>
+      <a href="#discord" class="drawer-link">05 • Cộng Đồng Discord</a>
+      <a href="#hobbies" class="drawer-link">06 • Sở Thích</a>
+      <a href="#social" class="drawer-link">07 • Thông Tin &amp; Liên Kết</a>
+      <button class="drawer-action highlight" id="drawerSwitchAddonBtn" type="button">📦 Mở Kho Tải Addon MC</button>
+    </nav>
+
+    <!-- HERO BANNER -->
+    <section class="hero" id="top">
+      <div class="hero-avatar-wrap">
+        <div class="hero-avatar">
+          <img src="avatar.jpg" alt="Dược sư nấu ăn">
+        </div>
+      </div>
+      <h1 class="hero-name">DƯỢC SƯ NẤU ĂN</h1>
+      <p class="hero-bio">
+        Dược sư nấu ăn — pha chế ý tưởng, nấu nội dung sáng tạo, chia sẻ Addon Minecraft và kết nối cộng đồng game thủ.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-hero-green" id="heroSwitchAddonBtn" type="button">📦 Kho Addon MC</button>
+        <a href="#social" class="btn-hero-white">🔗 Liên Hệ &amp; Mạng Xã Hội</a>
+      </div>
+      <svg class="hero-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#f3f5f8" d="M0,64 C320,120 720,0 1440,80 L1440,120 L0,120 Z"></path>
+      </svg>
+    </section>
+
+    <main class="container">
+      <!-- 01. VỀ TÔI -->
+      <section id="about">
+        <div class="sec-kicker">01 • VỀ TÔI</div>
+        <h2 class="sec-heading"><span>Dược Sư Nấu Ăn</span></h2>
+        <div class="role-title">Creator • Addon Maker • Gamer</div>
+        <p class="sec-subtitle">
+          Mình thích mày mò tạo nội dung, làm Addon cho Minecraft và giao lưu cùng anh em trong cộng đồng. Mỗi sản phẩm đều được chăm chút để dễ dùng và vui hơn khi trải nghiệm.
+        </p>
+
+        <div class="stack-list">
+          <div class="stack-item highlight reveal-item">
+            <span class="stack-icon">🧪</span>
+            <span>Pha chế &amp; sáng tạo nội dung giải trí</span>
+          </div>
+          <div class="stack-item reveal-item">
+            <span class="stack-icon">🧱</span>
+            <span>Làm &amp; chia sẻ Addon / trải nghiệm Minecraft</span>
+          </div>
+          <div class="stack-item reveal-item">
+            <span class="stack-icon">🍜</span>
+            <span>Nấu ăn, khám phá món ngon &amp; thư giãn cuối tuần</span>
+          </div>
+        </div>
+
+        <a href="#social" class="btn-follow">✨ Theo dõi mình ngay</a>
+      </section>
+
+      <!-- 02. DỰ ÁN & HUB -->
+      <section id="projects">
+        <div class="sec-kicker">02 • DỰ ÁN &amp; HUB</div>
+        <h2 class="sec-heading">Dự Án &amp; <span>Addon Hub</span></h2>
+        <p class="sec-subtitle">
+          Nơi tổng hợp các Addon Minecraft, liên kết tải nhanh và không gian cập nhật nội dung cho cộng đồng.
+        </p>
+
+        <div class="cards-stack">
+          <article class="card reveal-item">
+            <div class="card-banner">
+              <img src="banner-hub.jpg" alt="Addon Hub">
+              <span class="badge-top-right">MC ADDON HUB</span>
+            </div>
+            <div class="card-floating-avatar">📦</div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="pill-tag">Minecraft</span>
+                <span class="pill-tag">Addon</span>
+                <span class="pill-tag">Cộng đồng</span>
+              </div>
+              <h3 class="card-title">Kho Tải &amp; Chia Sẻ <span>Addon MC</span></h3>
+              <p class="card-desc">
+                Tìm kiếm theo từ khóa, lọc theo tag và tải nhanh các Addon được chia sẻ trực tiếp trong Hub.
+              </p>
+              <div class="card-btns single">
+                <button class="btn-card-green" id="projectSwitchAddonBtn" type="button">🚀 Vào Kho Addon MC</button>
+              </div>
+            </div>
+            <div class="card-bottom-line"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 03. ANIME YÊU THÍCH -->
+      <section id="anime">
+        <div class="sec-kicker">03 • ANIME YÊU THÍCH</div>
+        <h2 class="sec-heading">Anime <span>Yêu Thích</span></h2>
+        <p class="sec-subtitle">
+          Những bộ anime mang lại cảm hứng thư giãn, hài hước và giàu năng lượng tích cực.
+        </p>
+
+        <div class="cards-stack">
+          <article class="card reveal-item">
+            <div class="card-banner tall">
+              <img src="anime-1.jpg" alt="Anime yêu thích">
+              <span class="badge-top-right">FAVORITE ANIME</span>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="pill-tag">Phiêu lưu</span>
+                <span class="pill-tag">Ẩm thực</span>
+                <span class="pill-tag">Hài hước</span>
+              </div>
+              <h3 class="card-title">Hành Trình &amp; <span>Ẩm Thực</span></h3>
+              <p class="card-desc">
+                Vừa đi khám phá thế giới vừa nấu nướng, thưởng thức những món ăn hấp dẫn cùng đồng đội.
+              </p>
+            </div>
+            <div class="card-bottom-line"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 04. CÁC GAME MÌNH CHƠI -->
+      <section id="games">
+        <div class="sec-kicker">04 • CÁC GAME MÌNH CHƠI</div>
+        <h2 class="sec-heading">Các Game <span>Mình Chơi</span></h2>
+        <p class="sec-subtitle">
+          Những tựa game gắn bó nhiều nhất trong lúc giải trí và làm nội dung.
+        </p>
+
+        <div class="games-grid">
+          <article class="card reveal-item">
+            <div class="card-banner">
+              <img src="game-mc.jpg" alt="Minecraft">
+              <span class="badge-top-right">SANDBOX</span>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="pill-tag">Survival</span>
+                <span class="pill-tag">Addon</span>
+              </div>
+              <h3 class="card-title">Minecraft</h3>
+              <p class="card-desc">
+                Xây dựng, sinh tồn, thử nghiệm addon và chơi cùng bạn bè.
+              </p>
+            </div>
+            <div class="card-bottom-line"></div>
+          </article>
+
+          <article class="card reveal-item">
+            <div class="card-banner">
+              <img src="game-other.jpg" alt="Tựa game giải trí">
+              <span class="badge-top-right">CO-OP / RPG</span>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="pill-tag">Giải trí</span>
+                <span class="pill-tag">Cộng đồng</span>
+              </div>
+              <h3 class="card-title">Thế Giới Phiêu Lưu</h3>
+              <p class="card-desc">
+                Chơi chill đổi gió, làm nhiệm vụ và giao lưu cùng anh em.
+              </p>
+            </div>
+            <div class="card-bottom-line"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 05. CỘNG ĐỒNG DISCORD -->
+      <section id="discord">
+        <div class="sec-kicker">05 • CỘNG ĐỒNG DISCORD</div>
+        <h2 class="sec-heading">Tham Gia <span>Discord</span></h2>
+        <p class="sec-subtitle">
+          Vào server Discord để trò chuyện, nhận thông báo addon mới và chơi game cùng mọi người.
+        </p>
+
+        <article class="card reveal-item">
+          <div class="card-banner discord-bg">DISCORD COMMUNITY</div>
+          <div class="card-floating-avatar">💬</div>
+          <div class="card-body">
+            <div class="tag-row">
+              <span class="pill-tag">Voice Chat</span>
+              <span class="pill-tag">Addon &amp; Tips</span>
+              <span class="pill-tag">Mini Events</span>
+            </div>
+            <h3 class="card-title">Máy Chủ <span>Dược Sư Nấu Ăn</span></h3>
+            <p class="card-desc">
+              Kết nối nhanh với thành viên trong cộng đồng, góp ý tính năng và chia sẻ khoảnh khắc chơi game.
+            </p>
+            <div class="card-btns single">
+              <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="btn-card-green">💬 Tham Gia Discord</a>
+            </div>
+          </div>
+          <div class="card-bottom-line"></div>
+        </article>
+      </section>
+
+      <!-- 06. SỞ THÍCH -->
+      <section id="hobbies">
+        <div class="sec-kicker">06 • SỞ THÍCH</div>
+        <h2 class="sec-heading">Sở Thích <span>Hằng Ngày</span></h2>
+        <p class="sec-subtitle">
+          Những điều nhỏ bé giúp cân bằng cuộc sống ngoài giờ làm việc và chơi game.
+        </p>
+
+        <div class="stack-list">
+          <div class="stack-item reveal-item">
+            <span class="stack-icon">🍳</span>
+            <span>Thử công thức nấu ăn mới</span>
+          </div>
+          <div class="stack-item reveal-item">
+            <span class="stack-icon">🎧</span>
+            <span>Nghe nhạc chill lúc code / chỉnh sửa</span>
+          </div>
+          <div class="stack-item reveal-item">
+            <span class="stack-icon">📺</span>
+            <span>Xem anime &amp; video sáng tạo</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07. THÔNG TIN & LIÊN KẾT -->
+      <section id="social">
+        <div class="sec-kicker">07 • THÔNG TIN &amp; LIÊN KẾT</div>
+        <h2 class="sec-heading">Thông Tin &amp; <span>Liên Kết</span></h2>
+        <p class="sec-subtitle">
+          Kết nối với mình qua các nền tảng dưới đây.
+        </p>
+
+        <div class="social-list">
+          <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-item reveal-item">
+            <span class="social-ico">▶</span>
+            <div>
+              <div class="social-name">YouTube</div>
+              <div class="social-handle">@duocsunauan</div>
+            </div>
+          </a>
+
+          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-item reveal-item">
+            <span class="social-ico">♪</span>
+            <div>
+              <div class="social-name">TikTok</div>
+              <div class="social-handle">@duocsunauan</div>
+            </div>
+          </a>
+
+          <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="social-item reveal-item">
+            <span class="social-ico">💬</span>
+            <div>
+              <div class="social-name">Discord</div>
+              <div class="social-handle">Cộng đồng Dược Sư Nấu Ăn</div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- ADDON PORTAL BANNER -->
+      <section id="addon-portal">
+        <div class="addon-portal-card reveal-item">
+          <h3>KHO ADDON MINECRAFT</h3>
+          <p>
+            Chuyển sang giao diện Addon Hub để xem danh sách addon, lọc theo tag, tìm kiếm nhanh hoặc đăng tải addon mới.
+          </p>
+          <button class="btn-hero-green" id="bottomSwitchAddonBtn" type="button">📦 Mở Addon Hub Ngay</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <h2 class="footer-brand">DƯỢC SƯ <span>NẤU ĂN</span></h2>
+        <p class="sec-subtitle" style="margin-bottom:0;">
+          Portfolio cá nhân &amp; Addon Hub — tối ưu gọn nhẹ, giữ trọn trải nghiệm.
+        </p>
+        <div class="footer-links">
+          <a href="#about">Về Tôi</a>
+          <a href="#projects">Dự Án &amp; Hub</a>
+          <a href="#games">Các Game Mình Chơi</a>
+          <button type="button" id="footerSwitchAddonBtn">Kho Tải Addon MC</button>
+        </div>
+        <div class="footer-copy">
+          © <span id="yearNow">2026</span> Dược Sư Nấu Ăn. Bảo lưu mọi quyền.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ADDON HUB VIEW -->
+  <div id="addonHubView">
+    <header class="hub-topbar">
+      <div class="hub-brand">📦 ADDON HUB — DƯỢC SƯ NẤU ĂN</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button class="hub-btn dark" id="backToPortfolioBtn" type="button">← Về Portfolio</button>
+        <a href="https://discord.com" target="_blank" rel="noopener noreferrer" class="hub-btn discord">💬 Discord</a>
+        <span id="authArea"></span>
+      </div>
+    </header>
+
+    <div class="hub-container">
+      <div class="hub-panel" id="addonUploadSection" style="display:none;">
+        <h3 style="margin:0 0 12px;font-size:1rem;">➕ Đăng Addon Mới</h3>
+        <div class="hub-grid-inputs">
+          <input type="text" id="addonTitle" class="hub-field" placeholder="Tên addon (vd: More Potions v1.2)">
+          <input type="text" id="addonTag" class="hub-field" placeholder="Tag (vd: Survival, Magic, Food)">
+          <input type="url" id="addonUrl" class="hub-field" placeholder="Link tải (https://...)">
+          <button type="button" id="publishAddonBtn" class="hub-btn green">Đăng Addon</button>
+        </div>
+        <div id="addonStatus" style="margin-top:8px;font-size:0.85rem;color:#94a3b8;"></div>
+      </div>
+
+      <div class="hub-panel" id="guestNotice" style="font-size:0.88rem;color:#94a3b8;">
+        Bạn đang xem ở chế độ khách. Đăng nhập tài khoản quản trị ở góc trên để thêm hoặc xóa addon.
+      </div>
+
+      <input type="search" id="addonSearch" class="hub-search" placeholder="🔍 Tìm kiếm addon theo tên hoặc tag...">
+      <div class="hub-tags" id="addonTags"></div>
+      <div class="hub-cards" id="addonMain"></div>
+
+      <div class="hub-pagination">
+        <button type="button" class="hub-page disabled" id="addonPrev">← Trước</button>
+        <span class="hub-current" id="addonCurrent">1</span>
+        <button type="button" class="hub-page disabled" id="addonNext">Sau →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO & FLOATING MUSIC BUTTON -->
+  <audio id="bgMusic" loop preload="none">
+    <!-- Thay src="music.mp3" bằng đường dẫn nhạc nền của bạn -->
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+  <button class="music-fab" id="musicBtn" type="button" aria-label="Bật hoặc tắt nhạc nền" title="Bật/Tắt nhạc nền">♪</button>
+
+  <script>
+    // 1. Splash screen & Year
+    const splash = document.getElementById("splash");
+    const splashText = document.getElementById("splashText");
+    document.getElementById("yearNow").textContent = new Date().getFullYear();
+
+    function hideSplash() {
+      if (!splash || splash.classList.contains("hide")) return;
+      splash.classList.add("hide");
+      setTimeout(() => { splash.style.display = "none"; }, 600);
+    }
+
+    setTimeout(() => {
+      if (splashText) splashText.textContent = "Sẵn sàng...";
+      hideSplash();
+    }, 900);
+    window.addEventListener("load", () => setTimeout(hideSplash, 500));
+
+    // 2. Drawer menu
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const openMenuBtn = document.getElementById("openMenuBtn");
+    const closeMenuBtn = document.getElementById("closeMenuBtn");
+
+    function setDrawer(open) {
+      drawer.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
+    }
+
+    openMenuBtn?.addEventListener("click", () => setDrawer(true));
+    closeMenuBtn?.addEventListener("click", () => setDrawer(false));
+    backdrop?.addEventListener("click", () => setDrawer(false));
+    document.querySelectorAll(".drawer-link").forEach(link => {
+      link.addEventListener("click", () => setDrawer(false));
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") setDrawer(false);
+    });
+
+    // 3. View switcher (Portfolio <-> Addon Hub)
+    const portfolioView = document.getElementById("portfolioView");
+    const addonHubView = document.getElementById("addonHubView");
+    const topSwitchAddonBtn = document.getElementById("topSwitchAddonBtn");
+
+    function switchToAddonHub() {
+      setDrawer(false);
+      portfolioView.style.display = "none";
+      addonHubView.style.display = "block";
+      topSwitchAddonBtn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (typeof window.onAddonHubOpen === "function") {
+        window.onAddonHubOpen();
+      }
+    }
+
+    function switchToPortfolio() {
+      addonHubView.style.display = "none";
+      portfolioView.style.display = "block";
+      topSwitchAddonBtn.classList.remove("active");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    [
+      "topSwitchAddonBtn",
+      "drawerSwitchAddonBtn",
+      "heroSwitchAddonBtn",
+      "projectSwitchAddonBtn",
+      "bottomSwitchAddonBtn",
+      "footerSwitchAddonBtn"
+    ].forEach(id => {
+      document.getElementById(id)?.addEventListener("click", switchToAddonHub);
+    });
+    document.getElementById("backToPortfolioBtn")?.addEventListener("click", switchToPortfolio);
+
+    // 4. Music toggle
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+
+    musicBtn?.addEventListener("click", async () => {
+      if (!bgMusic) return;
+      try {
+        if (bgMusic.paused) {
+          await bgMusic.play();
+          musicBtn.classList.add("playing");
+        } else {
+          bgMusic.pause();
+          musicBtn.classList.remove("playing");
+        }
+      } catch (err) {
+        console.warn("Không thể phát nhạc:", err);
+      }
+    });
+
+    // 5. Scroll reveal with IntersectionObserver
+    const revealEls = document.querySelectorAll(".reveal-item");
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("revealed");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+      );
+      revealEls.forEach(el => observer.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add("revealed"));
+    }
+  </script>
+
+  <script type="module">
+    // Giữ nguyên logic Firebase cho Addon Hub
+    // Điền cấu hình firebaseConfig của bạn nếu cần dùng trực tiếp
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, doc,
+      getDocs, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
+    const PAGE_SIZE = 6;
+    const mainEl = document.getElementById("addonMain");
+    const tagsEl = document.getElementById("addonTags");
+    const searchEl = document.getElementById("addonSearch");
+    const prevBtn = document.getElementById("addonPrev");
+    const nextBtn = document.getElementById("addonNext");
+    const currentEl = document.getElementById("addonCurrent");
+    const authArea = document.getElementById("authArea");
+    const uploadSection = document.getElementById("addonUploadSection");
+    const guestNotice = document.getElementById("guestNotice");
+    const statusEl = document.getElementById("addonStatus");
+
+    let allAddons = [];
+    let filteredAddons = [];
+    let activeTag = "ALL";
+    let currentPage = 1;
+    let isAdmin = false;
+    let db = null;
+    let auth = null;
+    let provider = null;
+    let hasLoadedOnce = false;
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderTags() {
+      const tagSet = new Set(["ALL"]);
+      allAddons.forEach(item => {
+        if (item.tag) tagSet.add(String(item.tag).trim());
+      });
+
+      tagsEl.innerHTML = "";
+      tagSet.forEach(tag => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `hub-tag ${activeTag === tag ? "active" : ""}`;
+        btn.textContent = tag === "ALL" ? "Tất cả" : tag;
+        btn.addEventListener("click", () => {
+          activeTag = tag;
+          currentPage = 1;
+          renderTags();
+          applyFilters();
+        });
+        tagsEl.appendChild(btn);
+      });
+    }
+
+    function applyFilters() {
+      const kw = (searchEl?.value || "").trim().toLowerCase();
+      filteredAddons = allAddons.filter(item => {
+        const matchTag = activeTag === "ALL" || String(item.tag || "").trim().toLowerCase() === activeTag.toLowerCase();
+        const matchKw = !kw ||
+          String(item.title || "").toLowerCase().includes(kw) ||
+          String(item.tag || "").toLowerCase().includes(kw);
+        return matchTag && matchKw;
+      });
+      renderPage();
+    }
+
+    function renderPage() {
+      const totalPages = Math.max(1, Math.ceil(filteredAddons.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const items = filteredAddons.slice(start, start + PAGE_SIZE);
+
+      currentEl.textContent = String(currentPage);
+      prevBtn.classList.toggle("disabled", currentPage <= 1);
+      nextBtn.classList.toggle("disabled", currentPage >= totalPages);
+
+      if (!items.length) {
+        mainEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:32px 12px;">Chưa có addon phù hợp.</div>`;
+        return;
+      }
+
+      mainEl.innerHTML = items.map(item => {
+        const safeTitle = escapeHtml(item.title || "Addon chưa đặt tên");
+        const safeTag = escapeHtml(item.tag || "General");
+        const safeUrl = escapeHtml(item.url || "#");
+        return `
+          <div class="addon-card">
+            <div class="addon-banner">
+              <span class="addon-badge">${safeTag}</span>
+              <strong style="font-size:1rem;">${safeTitle}</strong>
+            </div>
+            <div class="addon-body">
+              <div class="addon-meta">
+                <span>MC Addon</span>
+                <span>${safeTag}</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:auto;">
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="hub-btn green" style="flex:1;justify-content:center;">⬇ Tải Về</a>
+                ${isAdmin ? `<button type="button" class="hub-btn danger" data-del="${escapeHtml(item.id)}">Xóa</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (isAdmin) {
+        mainEl.querySelectorAll("[data-del]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-del");
+            if (!id || !db) return;
+            await deleteDoc(doc(db, "addons", id));
+            await loadAddons();
+          });
+        });
+      }
+    }
+
+    async function loadAddons() {
+      if (!isConfigured || !db) {
+        mainEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:28px 12px;">Hãy cấu hình <code>firebaseConfig</code> trong script để tải danh sách addon từ Firestore.</div>`;
+        return;
+      }
+      try {
+        const snap = await getDocs(query(collection(db, "addons"), orderBy("createdAt", "desc")));
+        allAddons = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderTags();
+        applyFilters();
+      } catch (err) {
+        mainEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#f87171;padding:32px 12px;">Không tải được dữ liệu: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderAuthUI(user) {
+      isAdmin = Boolean(user);
+      uploadSection.style.display = isAdmin ? "block" : "none";
+      guestNotice.style.display = isAdmin ? "none" : "block";
+
+      if (user) {
+        authArea.innerHTML = `
+          <span style="font-size:0.82rem;color:#cbd5e1;margin-right:4px;">${escapeHtml(user.displayName || user.email || "Admin")}</span>
+          <button type="button" id="logoutBtn" class="hub-btn dark">Đăng xuất</button>
+        `;
+        document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+          await signOut(auth);
+          renderPage();
+        });
+      } else {
+        authArea.innerHTML = `<button type="button" id="loginBtn" class="hub-btn green">Đăng nhập</button>`;
+        document.getElementById("loginBtn")?.addEventListener("click", async () => {
+          if (!isConfigured || !auth || !provider) {
+            alert("Hãy điền firebaseConfig trước khi đăng nhập.");
+            return;
+          }
+          await signInWithPopup(auth, provider);
+        });
+      }
+      renderPage();
+    }
+
+    searchEl?.addEventListener("input", () => {
+      currentPage = 1;
+      applyFilters();
+    });
+    prevBtn?.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage -= 1;
+        renderPage();
+      }
+    });
+    nextBtn?.addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(filteredAddons.length / PAGE_SIZE));
+      if (currentPage < totalPages) {
+        currentPage += 1;
+        renderPage();
+      }
+    });
+
+    document.getElementById("publishAddonBtn")?.addEventListener("click", async () => {
+      if (!isAdmin || !db) return;
+      const titleInput = document.getElementById("addonTitle");
+      const tagInput = document.getElementById("addonTag");
+      const urlInput = document.getElementById("addonUrl");
+      const title = titleInput.value.trim();
+      const tag = tagInput.value.trim() || "General";
+      const url = urlInput.value.trim();
+
+      if (!title || !url) {
+        statusEl.textContent = "Vui lòng nhập đầy đủ tên addon và link tải.";
+        statusEl.style.color = "#fca5a5";
+        return;
+      }
+
+      try {
+        statusEl.textContent = "Đang đăng addon...";
+        statusEl.style.color = "#94a3b8";
+        await addDoc(collection(db, "addons"), {
+          title,
+          tag,
+          url,
+          createdAt: serverTimestamp()
+        });
+        titleInput.value = "";
+        tagInput.value = "";
+        urlInput.value = "";
+        statusEl.textContent = "Đã đăng addon thành công!";
+        statusEl.style.color = "#86efac";
+        await loadAddons();
+      } catch (err) {
+        statusEl.textContent = `Lỗi đăng addon: ${err.message}`;
+        statusEl.style.color = "#f87171";
+      }
+    });
+
+    if (isConfigured) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+      provider = new GoogleAuthProvider();
+      onAuthStateChanged(auth, renderAuthUI);
+    } else {
+      renderAuthUI(null);
+    }
+
+    renderTags();
+    window.onAddonHubOpen = () => {
+      if (!hasLoadedOnce) {
+        hasLoadedOnce = true;
+        loadAddons();
+      }
+    };
+  </script>
+</body>
+</html>
