@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dược Sư Nấu Ăn — Góc Nhỏ Ánh Nến</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #140d0a;
+      --bg-card: rgba(36, 22, 16, 0.78);
+      --bg-elevated: rgba(54, 32, 22, 0.85);
+      --amber: #ff9d4d;
+      --amber-soft: #ffc78a;
+      --sunset: #e86a2c;
+      --cream: #fff3e4;
+      --muted: #c9ab93;
+      --border: rgba(255, 178, 115, 0.2);
+      --glow: 0 0 28px rgba(255, 157, 77, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(232, 106, 44, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(255, 173, 92, 0.14), transparent 45%),
+        linear-gradient(180deg, #120b09 0%, #1d110c 48%, #120a08 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    /* Preloader: Áo choàng Sky & 5 ngôi sao năng lượng */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: radial-gradient(circle at center, #2b1710 0%, #110907 78%);
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+    #preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .cape-wrap {
+      width: 230px;
+      filter: drop-shadow(0 0 22px rgba(255, 157, 77, 0.28));
+    }
+    .cape-path {
+      fill: rgba(255, 157, 77, 0.09);
+      stroke: rgba(255, 199, 138, 0.65);
+      stroke-width: 2;
+    }
+    .star-node {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0.22;
+      transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
+    }
+    .star-node.lit {
+      opacity: 1;
+      transform: scale(1.22);
+      filter: drop-shadow(0 0 10px #ffb566);
+    }
+    .loader-text {
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      color: var(--amber-soft);
+    }
+
+    /* Thanh điều hướng */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(20, 13, 10, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: var(--amber-soft);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.25s ease;
+    }
+    .nav-links a:hover { color: var(--amber); }
+
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 20px 96px;
+    }
+
+    /* Hero / Về tôi */
+    .hero {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 32px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 32px;
+      box-shadow: var(--glow);
+    }
+    .avatar-box {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 178, 115, 0.45);
+      aspect-ratio: 3 / 4;
+      background: #24150f;
+    }
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 157, 77, 0.14);
+      border: 1px solid rgba(255, 178, 115, 0.35);
+      color: var(--amber-soft);
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.2rem, 5vw, 3.3rem);
+      line-height: 1.08;
+      margin-bottom: 12px;
+    }
+    .slogan {
+      font-size: 1.06rem;
+      color: var(--amber);
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    .hero p { color: var(--muted); max-width: 58ch; }
+
+    /* Section */
+    section { margin-top: 64px; }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .section-head h2 {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 2rem;
+      color: var(--cream);
+    }
+    .section-head span { color: var(--muted); font-size: 0.88rem; }
+
+    /* Sky gallery */
+    .sky-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .media-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+    .media-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 178, 115, 0.55);
+    }
+    .media-card img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+    }
+    .media-body { padding: 16px 18px; }
+    .media-body h3 { font-size: 1.05rem; color: var(--amber-soft); margin-bottom: 6px; }
+    .media-body p { font-size: 0.92rem; color: var(--muted); }
+
+    /* Game grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .game-card img { height: 170px; }
+    .tag {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(232, 106, 44, 0.18);
+      color: var(--amber-soft);
+    }
+
+    /* Novel & Skills */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .panel h3 { color: var(--amber-soft); font-size: 1.15rem; margin-bottom: 10px; }
+    .panel p { color: var(--muted); font-size: 0.94rem; }
+
+    .skill-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .skill-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .skill-item .status {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .skill-item h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .skill-item p { font-size: 0.9rem; color: var(--muted); }
+
+    /* Reveal on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Audio widget */
+    .audio-dock {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(29, 17, 12, 0.92);
+      border: 1px solid rgba(255, 178, 115, 0.42);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .audio-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: linear-gradient(135deg, var(--sunset), var(--amber));
+      color: #1a0d07;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .audio-label {
+      font-size: 0.82rem;
+      color: var(--amber-soft);
+      padding-right: 4px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 72px;
+      padding-bottom: 24px;
+    }
+
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; text-align: center; }
+      .avatar-box { max-width: 240px; margin: 0 auto; }
+      .hero p { margin: 0 auto; }
+      .sky-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Preloader: 5 sao năng lượng trên áo choàng Sky -->
+  <div id="preloader" aria-label="Đang hồi năng lượng">
+    <svg class="cape-wrap" viewBox="0 0 260 150" fill="none">
+      <path class="cape-path" d="M75 18 L185 18 L244 130 L170 118 L130 140 L90 118 L16 130 Z" />
+      <g class="star-node" id="star-1" transform="translate(68 62)">
+        <polygon points="0,-11 3.3,-3.5 11.5,-3 5.2,2.4 7.2,10.5 0,6.1 -7.2,10.5 -5.2,2.4 -11.5,-3 -3.3,-3.5" fill="#ffd29d" />
+      </g>
+      <g class="star-node" id="star-2" transform="translate(102 98)">
+        <polygon points="0,-11 3.3,-3.5 11.5,-3 5.2,2.4 7.2,10.5 0,6.1 -7.2,10.5 -5.2,2.4 -11.5,-3 -3.3,-3.5" fill="#ffd29d" />
+      </g>
+      <g class="star-node" id="star-3" transform="translate(130 68)">
+        <polygon points="0,-12 3.6,-3.8 12.5,-3.3 5.7,2.6 7.8,11.4 0,6.6 -7.8,11.4 -5.7,2.6 -12.5,-3.3 -3.6,-3.8" fill="#ffe2ba" />
+      </g>
+      <g class="star-node" id="star-4" transform="translate(158 98)">
+        <polygon points="0,-11 3.3,-3.5 11.5,-3 5.2,2.4 7.2,10.5 0,6.1 -7.2,10.5 -5.2,2.4 -11.5,-3 -3.3,-3.5" fill="#ffd29d" />
+      </g>
+      <g class="star-node" id="star-5" transform="translate(192 62)">
+        <polygon points="0,-11 3.3,-3.5 11.5,-3 5.2,2.4 7.2,10.5 0,6.1 -7.2,10.5 -5.2,2.4 -11.5,-3 -3.3,-3.5" fill="#ffd29d" />
+      </g>
+    </svg>
+    <div class="loader-text" id="loader-status">Đang hồi năng lượng... 0 / 5</div>
+  </div>
+
+  <header>
+    <nav class="nav">
+      <a class="brand" href="#ve-toi">Dược Sư Nấu Ăn</a>
+      <div class="nav-links">
+        <a href="#ve-toi">Về tôi</a>
+        <a href="#sky">Sky</a>
+        <a href="#game">Game</a>
+        <a href="#tieu-thuyet">Tiểu thuyết</a>
+        <a href="#ky-nang">Kỹ năng</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. Về tôi -->
+    <section id="ve-toi" class="hero reveal">
+      <div class="avatar-box">
+        <img src="79841.jpg" alt="Avatar Dược sư nấu ăn" />
+      </div>
+      <div>
+        <div class="badge">Ánh nến ấm • Lười nhưng có nghề</div>
+        <h1>Dược Sư Nấu Ăn</h1>
+        <div class="slogan">“k có việc j khó chỉ là dell muốn làm!”</div>
+        <p>
+          Ban ngày thích bay lượn, ngắm trời sao và trồng hoa; tối rảnh thì pha vài nồi "đan dược"
+          kiểu bếp núc, viết vài dòng chữ, nghịch addon Minecraft hoặc dựng bot Discord linh tinh
+          cho đỡ buồn tay.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. Sky: Children of the Light -->
+    <section id="sky" class="reveal">
+      <div class="section-head">
+        <h2>Sky: Children of the Light</h2>
+        <span>Góc dừng chân</span>
+      </div>
+      <div class="sky-grid">
+        <article class="media-card">
+          <img src="79886.jpg" alt="Bầu trời sao Sky" />
+          <div class="media-body">
+            <h3>Đêm sao &amp; giấc ngủ ngắn</h3>
+            <p>Những khoảnh khắc nằm dài dưới bầu trời đầy sao, nhang khói mảnh và nhịp thở chậm lại.</p>
+          </div>
+        </article>
+        <article class="media-card">
+          <img src="79887.jpg" alt="Cánh đồng hoa Sky" />
+          <div class="media-body">
+            <h3>Đồng hoa bình yên</h3>
+            <p>Ghé qua mấy luống hoa đủ sắc màu giữa khung trời chiều, hợp để bật lofi rồi đứng im.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Game khác -->
+    <section id="game" class="reveal">
+      <div class="section-head">
+        <h2>Game Khác</h2>
+        <span>Xoay tua theo hứng</span>
+      </div>
+      <div class="game-grid">
+        <article class="media-card game-card">
+          <img src="79888.jpg" alt="Minecraft" />
+          <div class="media-body">
+            <h3>Minecraft</h3>
+            <p>Xây dựng, thử nghiệm texture/addon và tự tạo mấy thứ linh tinh trong thế giới khối.</p>
+            <span class="tag">Sandbox / Addon</span>
+          </div>
+        </article>
+        <article class="media-card game-card">
+          <img src="79890.jpg" alt="Wuthering Waves" />
+          <div class="media-body">
+            <h3>Wuthering Waves</h3>
+            <p>Đổi gió bằng nhịp đánh nhanh, khám phá bản đồ và mấy pha đổi nhân vật gọn gàng.</p>
+            <span class="tag">Action RPG</span>
+          </div>
+        </article>
+        <article class="media-card game-card">
+          <img src="79891.jpg" alt="Genshin Impact" />
+          <div class="media-body">
+            <h3>Genshin Impact</h3>
+            <p>Đi dạo Teyvat, làm cốt truyện và tích nguyên thạch theo tâm trạng.</p>
+            <span class="tag">Open World</span>
+          </div>
+        </article>
+        <article class="media-card game-card">
+          <img src="79892.jpg" alt="Delta Force" />
+          <div class="media-body">
+            <h3>Delta Force</h3>
+            <p>Đổi không khí sang chiến thuật, tiếng súng và mấy pha phối hợp căng tay.</p>
+            <span class="tag">Tactical Shooter</span>
+          </div>
+        </article>
+        <article class="media-card game-card">
+          <img src="79893.jpg" alt="Starward" />
+          <div class="media-body">
+            <h3>Starward</h3>
+            <p>Vào làm vài ván giải trí nhẹ nhàng, đổi vị giữa các game dài hơi.</p>
+            <span class="tag">Arena / Chill</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Tiểu thuyết -->
+    <section id="tieu-thuyet" class="reveal">
+      <div class="section-head">
+        <h2>Tiểu Thuyết</h2>
+        <span>Chữ nghĩa &amp; dư vị</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Gu đọc</h3>
+          <p>
+            Thích những bộ có bầu không khí riêng, nhân vật tỉnh táo, lời thoại có lực và không
+            cần gào thét để chứng minh bản thân. Đọc để tìm cảm hứng cho mấy đoạn đời thường.
+          </p>
+        </div>
+        <div class="panel">
+          <h3>Góc viết lách</h3>
+          <p>
+            Thỉnh thoảng chép lại mảnh ý tưởng, đoạn hội thoại ngắn hoặc bối cảnh kiểu kiếm lai —
+            không chạy KPI, hứng mới viết cho sướng.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Kỹ năng -->
+    <section id="ky-nang" class="reveal">
+      <div class="section-head">
+        <h2>Kỹ Năng &amp; Đồ Nghề</h2>
+        <span>Làm vì thích là chính</span>
+      </div>
+      <div class="skill-list">
+        <div class="skill-item">
+          <span class="status">Đang có hứng</span>
+          <h3>Viết lách</h3>
+          <p>Dựng đoạn mở đầu, lời thoại nhân vật, mô tả bối cảnh và tóm tắt ý tưởng gọn ghẽ.</p>
+        </div>
+        <div class="skill-item">
+          <span class="status">Hay vọc</span>
+          <h3>Resource Pack &amp; Addon Minecraft</h3>
+          <p>Chỉnh giao diện, âm thanh, vật phẩm và cơ chế nhỏ để đổi vị cho thế giới game.</p>
+        </div>
+        <div class="skill-item">
+          <span class="status">Đang chạy</span>
+          <h3>Bot Discord linh tinh</h3>
+          <p>Ghép nhân cách, lọc ngữ cảnh, lệnh quản trị và mấy trò vui riêng cho server nhỏ.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Dược Sư Nấu Ăn • Lười có chọn lọc, chill có chừng mực.
+    </footer>
+  </main>
+
+  <!-- Audio lofi: Beneath the Rain -->
+  <div class="audio-dock">
+    <button class="audio-btn" id="audio-toggle" type="button">Bật Nhạc</button>
+    <span class="audio-label" id="audio-label">Beneath the Rain</span>
+  </div>
+  <audio id="lofi-audio" src="beneath_the_rain.mp3" loop preload="auto"></audio>
+
+  <script>
+    // 1. Preloader 5 ngôi sao năng lượng hồi dần
+    const stars = [...document.querySelectorAll(".star-node")];
+    const loaderStatus = document.getElementById("loader-status");
+    const preloader = document.getElementById("preloader");
+
+    stars.forEach((star, idx) => {
+      setTimeout(() => {
+        star.classList.add("lit");
+        loaderStatus.textContent = `Đang hồi năng lượng... ${idx + 1} / 5`;
+      }, 360 * (idx + 1));
+    });
+
+    setTimeout(() => {
+      preloader.classList.add("done");
+    }, 2350);
+
+    // 2. Hiệu ứng cuộn trang: nội dung bay ra từ từ
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // 3. Nhạc lofi nhẹ nhàng (Beneath the Rain, dự phòng Web Audio lofi dịu)
+    const audioEl = document.getElementById("lofi-audio");
+    const toggleBtn = document.getElementById("audio-toggle");
+    const audioLabel = document.getElementById("audio-label");
+
+    let isPlaying = false;
+    let audioCtx = null;
+    let synthTimer = null;
+    let useFallback = false;
+
+    function playFallbackChord() {
+      if (!audioCtx) return;
+      const chords = [
+        [261.63, 329.63, 392.0, 493.88],
+        [220.0, 261.63, 329.63, 392.0],
+        [174.61, 220.0, 261.63, 349.23],
+        [196.0, 246.94, 293.66, 392.0]
+      ];
+      let step = 0;
+
+      const trigger = () => {
+        if (!isPlaying || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const chord = chords[step % chords.length];
+        step++;
+
+        chord.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc.type = i === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(780, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.45);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + 3.5);
+        });
+      };
+
+      trigger();
+      synthTimer = setInterval(trigger, 3200);
+    }
+
+    async function startLofi() {
+      audioEl.volume = 0.55;
+      if (!useFallback) {
+        try {
+          await audioEl.play();
+          isPlaying = true;
+          toggleBtn.textContent = "Tắt Nhạc";
+          audioLabel.textContent = "Beneath the Rain";
+          return;
+        } catch {
+          useFallback = true;
+        }
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      isPlaying = true;
+      clearInterval(synthTimer);
+      playFallbackChord();
+      toggleBtn.textContent = "Tắt Nhạc";
+      audioLabel.textContent = "Lofi dịu (dự phòng)";
+    }
+
+    function stopLofi() {
+      isPlaying = false;
+      audioEl.pause();
+      clearInterval(synthTimer);
+      toggleBtn.textContent = "Bật Nhạc";
+      audioLabel.textContent = "Đã tắt nhạc";
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (isPlaying) stopLofi();
+      else startLofi();
+    });
+
+    // Tự phát ở lần chạm đầu tiên trên trang
+    const autoOnce = () => {
+      if (!isPlaying) startLofi();
+      window.removeEventListener("pointerdown", autoOnce);
+    };
+    window.addEventListener("pointerdown", autoOnce, { once: true });
+  </script>
+</body>
+</html>
